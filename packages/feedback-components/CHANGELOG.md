@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.0.2] - 2026-12-02
+
+- Display model name and version
+- Add model links and description tooltips
+
 ## [3.0.1] - 2026-11-12
 
 - Relationship editing mode
