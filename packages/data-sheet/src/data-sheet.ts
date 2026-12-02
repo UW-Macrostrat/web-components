@@ -15,6 +15,7 @@ import {
   useRef,
 } from "react";
 import {
+  LoadErrorOverlay,
   LoadProgressIndicator,
   ActionsToolbar,
   ActiveFiltersList,
@@ -164,7 +165,8 @@ export function DataSheetRenderer<T>({
   // refresh. Otherwise the loose `onSave` handler is used.
   const bumpRefresh = ctx.useSet(dataRefreshTokenAtom);
   const providerSave = useMemo(() => {
-    const p = provider;
+    // The store's provider: `provider` is split off before props reach here.
+    const p = provider ?? activeProvider;
     if (
       p == null ||
       (p.saveRows == null && p.deleteRows == null && p.insertRow == null)
@@ -173,9 +175,11 @@ export function DataSheetRenderer<T>({
     }
     return async (actionCtx: TableActionContext<T>) => {
       await persistViaProvider(p, actionCtx);
+      // Saved edits are no longer pending; the reload would re-attach them.
+      actionCtx.setState({ updatedData: [], rowStatus: [] });
       bumpRefresh((v) => v + 1);
     };
-  }, [provider, bumpRefresh]);
+  }, [provider, activeProvider, bumpRefresh]);
   const saveHandler = onSave ?? providerSave;
 
   // Sync table actions to atom. Consumer actions come first (they override a
@@ -208,7 +212,7 @@ export function DataSheetRenderer<T>({
 
   // This is quite hacky!
   const hotkeysConfig = useMemo(() => {
-    return getHotkeys();
+    return getHotkeys(_actions);
   }, [_actions]);
 
   const { handleKeyDown, handleKeyUp } = useHotkeys(hotkeysConfig);
@@ -574,34 +578,38 @@ export function DataSheetRenderer<T>({
         ref: tableElementRef,
         style: holderStyle,
       },
-      h(
-        Table as any, // Some sort of hyperscript type error
-        {
-          ref,
-          numRows,
-          className: "data-sheet",
-          enableFocusedCell,
-          enableColumnReordering,
-          onColumnsReordered,
-          focusedCell,
-          selectedRegions,
-          defaultRowHeight: rowHeight,
-          columnWidths,
-          onColumnWidthChanged,
-          onSelection,
-          /** TODO: we could enable this if we had a use-case */
-          enableRowReordering: false,
-          enableRowResizing: false,
-          // The cell renderer is memoized internally based on these data dependencies
-          cellRendererDependencies,
-          onVisibleCellsChange: _onVisibleCellsChange,
-          rowHeaderCellRenderer,
-          selectionModes: _selectionModes,
-          ...tableProps,
-          getCellClipboardData: null,
-        },
-        realizedColumns,
-      ),
+      [
+        // Inside the holder, so the toolbar and filters stay reachable.
+        h.if(_showLoadProgress)(LoadErrorOverlay),
+        h(
+          Table as any, // Some sort of hyperscript type error
+          {
+            ref,
+            numRows,
+            className: "data-sheet",
+            enableFocusedCell,
+            enableColumnReordering,
+            onColumnsReordered,
+            focusedCell,
+            selectedRegions,
+            defaultRowHeight: rowHeight,
+            columnWidths,
+            onColumnWidthChanged,
+            onSelection,
+            /** TODO: we could enable this if we had a use-case */
+            enableRowReordering: false,
+            enableRowResizing: false,
+            // The cell renderer is memoized internally based on these data dependencies
+            cellRendererDependencies,
+            onVisibleCellsChange: _onVisibleCellsChange,
+            rowHeaderCellRenderer,
+            selectionModes: _selectionModes,
+            ...tableProps,
+            getCellClipboardData: null,
+          },
+          realizedColumns,
+        ),
+      ],
     ),
     h("div.status-bar", [
       filterStatus,

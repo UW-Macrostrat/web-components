@@ -8,7 +8,11 @@ import { TableElementStatus } from "../provider";
 import { editorKeyHandlerAtom, validateCell } from "../utils";
 import h from "../main.module.sass";
 import { memo, ReactNode, useEffect, useRef, useState } from "react";
-import { EditorPopup, CellDetailModal } from "../components";
+import {
+  EditorPopup,
+  CellDetailModal,
+  CellDetailContent,
+} from "../components";
 import { singleFocusedCell } from "../provider";
 import { Cell } from "@blueprintjs/table";
 import { ctx, dragValueHandlerAtom, useSelector } from "../provider";
@@ -174,8 +178,13 @@ export function basicCellRenderer<T>(
     col.cellDetail != null ? (col.detailPresentation ?? "popover") : null;
 
   // Derived values are drawn dimmed, so a reader can tell a record from a
-  // restatement of one. Applied on every path below.
-  const derivedClass = col.derived ? "derived-cell" : undefined;
+  // restatement of one. Locked columns in an editable sheet are dimmed too.
+  // Applied on every path below.
+  const locked = tableIsEditable && col.editable === false && !col.derived;
+  const valueClass = classNames({
+    "derived-cell": col.derived,
+    "readonly-cell": locked,
+  });
 
   // Fast path — any non-focused cell whose *unfocused* appearance is just the
   // value viewer (a plain Blueprint `Cell`). That's everything except a custom
@@ -196,7 +205,7 @@ export function basicCellRenderer<T>(
         loading,
         //value,
         style,
-        className: derivedClass,
+        className: valueClass,
         interactive: false,
         //disabled: tableIsEditable && !editable,
       },
@@ -267,7 +276,7 @@ export function basicCellRenderer<T>(
           interactive: false,
           ...cellComponentProps,
         },
-        col.cellDetail!(makeDetailCtx(false)),
+        h(CellDetailContent, { ctx: makeDetailCtx(false) }),
       );
     }
     return h(
@@ -277,7 +286,7 @@ export function basicCellRenderer<T>(
         loading,
         value,
         style,
-        className: derivedClass,
+        className: valueClass,
         disabled: tableIsEditable && !editable,
         interactive: false,
         ...cellComponentProps,
@@ -292,7 +301,7 @@ export function basicCellRenderer<T>(
   // viewer (otherwise), presented as a popover / modal / inline. Supersedes
   // dataEditor / detailRenderer / editorForCell.
   if (col.cellDetail != null) {
-    const content = col.cellDetail(makeDetailCtx(editable));
+    const content = h(CellDetailContent, { ctx: makeDetailCtx(editable) });
 
     if (detailPresentation === "inline") {
       // Persistent in-cell surface (editable on the focused cell). No popover.
@@ -412,7 +421,7 @@ export function basicCellRenderer<T>(
     if (_dataEditor != null) {
       cellContents = _dataEditor;
     }
-    const className = classNames("value-viewer-cell", derivedClass);
+    const className = classNames("value-viewer-cell", valueClass);
 
     return h(
       _Cell,

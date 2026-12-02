@@ -84,6 +84,11 @@
   color: var(--pz-text-subtle-color, var(--secondary-color)) !important
   font-style: italic
 
+// Locked columns in an editable sheet: dimmed, not italic, so they read apart
+// from derived ones.
+.readonly-cell
+  color: var(--pz-text-subtle-color, var(--secondary-color)) !important
+
 .value-viewer-cell
   :global(.bp6-popover-target)
     width: 100%
@@ -145,3 +150,7 @@
   padding: 0.2em 0.5em
   gap: 0.5em
   background-color: var(--panel-secondary-background-color)
+
+// Anchors the load-error overlay to the table body.
+.data-sheet-holder
+  position: relative

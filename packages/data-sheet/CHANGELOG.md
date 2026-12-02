@@ -1,5 +1,52 @@
 # Changelog
 
+## [4.11.5] - 2026-11-18 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/data-sheet-v4.11.4...@macrostrat/data-sheet-v4.11.5)
+
+### Patch Changes
+
+- Fix toolbar actions passing store state, not a `TableActionContext`, to
+  `disabled`
+  [ccd13eae](https://github.com/UW-Macrostrat/web-components/commit/ccd13eae2b00f6f552b8ff2537d74edc59a53ac0)
+- Mount `cellDetail` as a component, so it may use hooks
+  [ccd13eae](https://github.com/UW-Macrostrat/web-components/commit/ccd13eae2b00f6f552b8ff2537d74edc59a53ac0)
+- `DataSheet` renders `presentation: "inline"` filters as always-visible
+  controls in its filter bar, as `DataPanel` does
+  [ccd13eae](https://github.com/UW-Macrostrat/web-components/commit/ccd13eae2b00f6f552b8ff2537d74edc59a53ac0)
+
+## [4.11.4] - 2026-11-18 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/data-sheet-v4.11.3...@macrostrat/data-sheet-v4.11.4)
+
+### Patch Changes
+
+- Fix `DataSheet` never showing Save for a `provider` with `saveRows` /
+  `insertRow` / `deleteRows`: the grid now reads the provider from the store
+  [c62943c8](https://github.com/UW-Macrostrat/web-components/commit/c62943c8950854864458170b39c400812688bc4d)
+- Clear saved edits after a provider save: the reload re-attached them by
+  identity, so edit markers stayed and Save remained enabled
+  [1005830c](https://github.com/UW-Macrostrat/web-components/commit/1005830c60fb7fa4b23c2d4b0da496bac0b6ae70)
+
+## [4.11.3] - 2026-11-18 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/data-sheet-v4.11.2...@macrostrat/data-sheet-v4.11.3)
+
+### Patch Changes
+
+- In an editable sheet, `editable: false` columns show a lock icon in the header
+  and dimmed values
+  [d124066a](https://github.com/UW-Macrostrat/web-components/commit/d124066aba51390eac5a28ad140941ce57a21c1e)
+- Fix keyboard shortcuts (e.g. Cmd+C copy) doing nothing in read-only sheets,
+  whose hotkeys were built from a stale, empty action list
+  [04999807](https://github.com/UW-Macrostrat/web-components/commit/0499980775c755265782a0abe0addd3b6a4df017)
+
+## [4.11.2] - 2026-11-18 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/data-sheet-v4.11.1...@macrostrat/data-sheet-v4.11.2)
+
+### Patch Changes
+
+- `DataSheet` shows a failed load with a "Try again" button when no rows have
+  loaded, as `DataPanel` does
+  [a4b06e55](https://github.com/UW-Macrostrat/web-components/commit/a4b06e5570d27a848704a1108c789cd547caef6d)
+- Stop the data loader from re-requesting a chunk that failed to load, for
+  `DataSheet` as well as `DataPanel`; a failed load is final until the view
+  changes or is refreshed
+  [a4b06e55](https://github.com/UW-Macrostrat/web-components/commit/a4b06e5570d27a848704a1108c789cd547caef6d)
+
 ## [4.11.1] - 2026-10-23 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/data-sheet-v4.11.0...@macrostrat/data-sheet-v4.11.1)
 
 ### Patch Changes

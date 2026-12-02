@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.11] - 2026-11-30 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/map-styles-v2.2.10...@macrostrat/map-styles-v2.2.11)
+
+### Patch Changes
+
+- The `faults` line layer draws every fault at the same width. A fault with a
+  [5ac64757](https://github.com/UW-Macrostrat/web-components/commit/5ac647574ca8d0d3eadb383c588f9fad778bc5e6)
+  `name` was drawn twice as wide as one without; all now take the unnamed width.
+
 ## [2.2.10] - 2026-10-07 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/map-styles-v2.2.9...@macrostrat/map-styles-v2.2.10)
 
 ### Patch Changes
