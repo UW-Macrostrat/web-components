@@ -10,7 +10,7 @@ import {
 } from "@blueprintjs/core";
 import hyper from "@macrostrat/hyper";
 import classNames from "classnames";
-import { ReactNode, useCallback } from "react";
+import { ReactNode, useCallback, useMemo, useRef } from "react";
 import styles from "./page-header.module.sass";
 
 const h = hyper.styled(styles);
@@ -21,7 +21,11 @@ export interface Crumb {
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 
-interface TrailItem extends Crumb {
+/** A slot in the trail. Its crumb is looked up at render time, so the list
+ * of slots can stay the same object while the header re-renders. */
+interface TrailItem {
+  /** Index into `crumbs`; absent for the current crumb. */
+  index?: number;
   /** The site root: collapses last, and vanishes rather than moving into
    * the overflow menu when a logo beside the trail links to the same place. */
   isRoot?: boolean;
@@ -33,6 +37,9 @@ interface BreadcrumbTrailProps {
   crumbs: Crumb[];
   /** Rendered as the trail's final, current crumb (compact mode). */
   current?: ReactNode;
+  /** Changes when `current` changes width (e.g. another title form), so the
+   * trail collapses afresh. */
+  currentKey?: string;
   /** Whether a logo sits beside the trail, standing in for the root crumb. */
   hasLogo: boolean;
 }
@@ -49,12 +56,23 @@ interface BreadcrumbTrailProps {
 export function BreadcrumbTrail({
   crumbs,
   current,
+  currentKey,
   hasLogo,
 }: BreadcrumbTrailProps) {
-  const items = buildItems(crumbs, current);
   const hasCurrent = current != null;
+  const latest = useRef({ crumbs, current });
+  latest.current = { crumbs, current };
 
-  const renderItem = useCallback((item: TrailItem, index: number) => {
+  // `OverflowList` restarts its collapse whenever `items` is a new array, and
+  // PageHeader re-renders while it measures: rebuilt each render, the two
+  // feed each other until React gives up. So only a change of content counts.
+  const crumbsKey = crumbs.map(crumbKey).join("\u0001");
+  const items = useMemo(
+    () => buildItems(crumbs.length, hasCurrent),
+    [crumbsKey, hasCurrent, currentKey],
+  );
+
+  const renderItem = useCallback((item: TrailItem) => {
     if (item.isCurrent) {
       return h(
         "li.current-crumb",
@@ -62,17 +80,21 @@ export function BreadcrumbTrail({
         h(
           "span",
           { className: Classes.BREADCRUMB_CURRENT, "aria-current": "page" },
-          item.text,
+          latest.current.current,
         ),
       );
     }
+    const crumb = latest.current.crumbs[item.index!];
     return h(
       "li",
-      { key: index, className: classNames({ "root-crumb": item.isRoot }) },
+      {
+        key: item.index,
+        className: classNames({ "root-crumb": item.isRoot }),
+      },
       h(Breadcrumb, {
-        text: item.text,
-        href: item.href,
-        onClick: item.onClick,
+        text: crumb?.text,
+        href: crumb?.href,
+        onClick: crumb?.onClick,
       }),
     );
   }, []);
@@ -89,14 +111,15 @@ export function BreadcrumbTrail({
       }
       const menu = h(
         Menu,
-        menuItems.map((item, i) =>
-          h(MenuItem, {
-            key: i,
-            text: item.text,
-            href: item.href,
-            onClick: item.onClick,
-          }),
-        ),
+        menuItems.map((item) => {
+          const crumb = latest.current.crumbs[item.index!];
+          return h(MenuItem, {
+            key: item.index,
+            text: crumb?.text,
+            href: crumb?.href,
+            onClick: crumb?.onClick,
+          });
+        }),
       );
       return h(
         "li.overflow-crumb",
@@ -135,14 +158,25 @@ export function BreadcrumbTrail({
 
 /** Order the trail for collapsing: ancestors below the root first, then the
  * root, then the current crumb (which `minVisibleItems` protects). */
-function buildItems(crumbs: Crumb[], current: ReactNode): TrailItem[] {
-  const [root, ...rest] = crumbs;
-  const items: TrailItem[] = [...rest];
-  if (root != null) {
-    items.push({ ...root, isRoot: true });
+function buildItems(count: number, hasCurrent: boolean): TrailItem[] {
+  const items: TrailItem[] = [];
+  for (let i = 1; i < count; i++) {
+    items.push({ index: i });
   }
-  if (current != null) {
-    items.push({ text: current, isCurrent: true });
+  if (count > 0) {
+    items.push({ index: 0, isRoot: true });
+  }
+  if (hasCurrent) {
+    items.push({ isCurrent: true });
   }
   return items;
+}
+
+/** What a crumb shows, as far as a string can say; elements count as equal. */
+function crumbKey(crumb: Crumb): string {
+  let text = "";
+  if (typeof crumb.text == "string" || typeof crumb.text == "number") {
+    text = String(crumb.text);
+  }
+  return `${crumb.href ?? ""}\u0000${text}`;
 }

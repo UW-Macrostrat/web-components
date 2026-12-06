@@ -230,6 +230,7 @@ export function PageHeader(props: PageHeaderProps) {
             h(BreadcrumbTrail, {
               crumbs: breadcrumbs,
               current,
+              currentKey: titleKey(titleForms, titleIndex),
               hasLogo: logo != null,
             }),
             // Right-aligned, where it sits in the expanded title row.
@@ -258,6 +259,13 @@ export function PageHeader(props: PageHeaderProps) {
       ),
     ],
   );
+}
+
+/** Which title form is showing, as text, so the trail knows to re-collapse. */
+function titleKey(forms: ReactNode[], index: number): string {
+  const form = forms[index];
+  if (typeof form == "string") return `${index}\u0000${form}`;
+  return `${index}`;
 }
 
 interface InlineTitleProps {
