@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.12] - 2026-12-06 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/map-styles-v2.2.11...@macrostrat/map-styles-v2.2.12)
+
+### Patch Changes
+
+- Updated dependencies
+  [d2347564](https://github.com/UW-Macrostrat/web-components/commit/d2347564431aa882890c7ad6a199d2ac5a5306fb)
+  - @macrostrat/ui-components@5.5.1
+
 ## [2.2.11] - 2026-11-30 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/map-styles-v2.2.10...@macrostrat/map-styles-v2.2.11)
 
 ### Patch Changes

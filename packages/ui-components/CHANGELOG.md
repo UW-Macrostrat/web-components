@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.5.1] - 2026-12-06 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/ui-components-v5.5.0...@macrostrat/ui-components-v5.5.1)
+
+### Patch Changes
+
+- `PageHeader`: keep the breadcrumb trail's items stable across re-renders, so
+  `OverflowList` stops restarting its collapse while the header measures (a
+  render loop with long inline titles)
+  [d2347564](https://github.com/UW-Macrostrat/web-components/commit/d2347564431aa882890c7ad6a199d2ac5a5306fb)
+
 ## [5.5.0] - 2026-10-07 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/ui-components-v5.4.0...@macrostrat/ui-components-v5.5.0)
 
 ### Minor Changes
