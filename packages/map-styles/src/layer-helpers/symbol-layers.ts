@@ -8,16 +8,19 @@ const lineSymbols = [
   "thrust-fault",
 ];
 
-// Bad sources
-// id: 225
+/** Symbols that mean something on one side of a line: the upper plate of a
+ * thrust, the downthrown side of a normal fault. They go on the right of the
+ * direction the line was digitized in, as in GeMS and the National Geologic
+ * Synthesis. The images are drawn on the left, so they are turned round. */
+const oneSidedSymbols = ["normal-fault", "reverse-fault", "thrust-fault"];
+const RIGHT_OF_TRAVEL = 180;
 
 function symbolLayerPaintProperties(lyr: string, opts: any = {}) {
-  const {
-    color = "#000000",
-    reverse = false,
-    rotate,
-    sizeExpression: sz = (s) => s,
-  } = opts;
+  const { color = "#000000", rotate, sizeExpression: sz = (s) => s } = opts;
+  let defaultRotate = 0;
+  if (oneSidedSymbols.includes(lyr)) {
+    defaultRotate = RIGHT_OF_TRAVEL;
+  }
   let offset: any = [0, 0];
   if (lyr == "thrust-fault") {
     offset = [
@@ -57,7 +60,7 @@ function symbolLayerPaintProperties(lyr: string, opts: any = {}) {
       "symbol-placement": "line",
       "symbol-spacing": spacing[lyr] ?? 30,
       "icon-offset": offset,
-      "icon-rotate": rotate ?? (reverse ? 180 : 0),
+      "icon-rotate": rotate ?? defaultRotate,
       "icon-size": [
         "interpolate",
         ["exponential", 2],
@@ -101,4 +104,9 @@ function createLineSymbolLayers() {
   return symbolLayers;
 }
 
-export { lineSymbols, createLineSymbolLayers, symbolLayerPaintProperties };
+export {
+  lineSymbols,
+  oneSidedSymbols,
+  createLineSymbolLayers,
+  symbolLayerPaintProperties,
+};

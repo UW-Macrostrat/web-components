@@ -32,7 +32,11 @@ Fault lines are typically shown in black or (less often) red.
 | Reverse fault       | <img src="./assets/svg/reverse-fault.svg" width="30" height="30">       |
 
 All fault symbols are "oriented" (i.e. they appear on one side of the line in a
-meaningful way).
+meaningful way). The side they mark (a thrust's upper plate, a normal fault's
+downthrown side) is on the right of the direction the line was digitized in, as
+in GeMS and the National Geologic Synthesis. The images have the symbol above
+the line, which is its left, so the styles turn them by 180°. Macrostrat's tiles
+mark lines known to follow this rule as `oriented`; other faults get no symbols.
 
 | Name                        | Symbol                                                              |
 | --------------------------- | ------------------------------------------------------------------- |
