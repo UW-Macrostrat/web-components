@@ -1,5 +1,9 @@
 /** Experimental line symbol support */
-import { setupLineSymbols, symbolLayerPaintProperties } from "../layer-helpers";
+import { setupLineSymbols } from "../layer-helpers";
+import {
+  oneSidedSymbols,
+  symbolLayerPaintProperties,
+} from "../layer-helpers/symbol-layers";
 import mapboxgl from "mapbox-gl";
 
 const symbolIndex = {
@@ -14,10 +18,13 @@ const symbolIndex = {
   anticline: "anticline-hinge",
 };
 
-/** TODO: This is Macrostrat-specific map source information that
- * needs to be incorporated into the Macrostrat database
- */
-const reverseSources = [229, 210, 133, 74, 75, 40, 205, 154];
+/** One-sided symbols are drawn only where the map's lines are known to follow the
+ * right-hand rule: on the wrong side of a fault they are worse than none. */
+function filterExpression(type: string, symbol: string): any {
+  const isType = ["==", ["get", "type"], type];
+  if (!oneSidedSymbols.includes(symbol)) return isType;
+  return ["all", isType, ["==", ["get", "oriented"], true]];
+}
 
 function sizeExpression(sz) {
   return ["case", ["!=", ["get", "name"], ""], sz * 1.5, sz];
@@ -27,27 +34,16 @@ export function macrostratLineSymbolLayers() {
   let symbolLayers = [];
   for (const [key, lyr] of Object.entries(symbolIndex)) {
     let color = "#000000";
-    let rotate: any = 0;
     if (["syncline", "anticline"].includes(key)) {
       color = "#F012BE";
-    } else {
-      // We build a case statement here to reverse some sources
-      // on the fly...
-      let val: any[] = ["case"];
-      for (const source of reverseSources) {
-        val.push(["==", ["get", "source_id"], source], 180);
-      }
-      // default
-      val.push(0);
-      rotate = [...val];
     }
 
     const val = {
-      ...symbolLayerPaintProperties(lyr, { color, rotate, sizeExpression }),
+      ...symbolLayerPaintProperties(lyr, { color, sizeExpression }),
       id: `${lyr}-stroke`,
       source: "burwell",
       "source-layer": "lines",
-      filter: ["==", "type", key],
+      filter: filterExpression(key, lyr),
       minzoom: 0,
       maxzoom: 16,
     };
