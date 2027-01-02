@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.3.0] - 2027-01-02 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/map-styles-v2.2.12...@macrostrat/map-styles-v2.3.0)
+
+### Minor Changes
+
+- Draw thrust teeth and normal-fault ticks on the right of a line
+  [18427c82](https://github.com/UW-Macrostrat/web-components/commit/18427c820f356806663b1325417d1ce1eb4edeac)
+
+  That is the right of the direction the line was digitized in, as in GeMS and
+  the National Geologic Synthesis.
+
+  - Macrostrat's styles draw them only on lines that tiles mark as `oriented`.
+    The list of reversed sources is removed.
+  - `GeologyStyler` and `createLineSymbolLayers` also draw them on the right;
+    they used to draw them on the left.
+  - `symbolLayerPaintProperties` no longer takes `reverse`; use `rotate`.
+
 ## [2.2.12] - 2026-12-06 [_changes_](https://github.com/UW-Macrostrat/web-components/compare/@macrostrat/map-styles-v2.2.11...@macrostrat/map-styles-v2.2.12)
 
 ### Patch Changes
